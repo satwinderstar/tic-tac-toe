@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>8K Ultra HD TicTacToe</title>
+
+<style>
+    body {
+        margin: 0;
+        height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        background: radial-gradient(circle at center, #000000, #05101a, #000000);
+        font-family: 'Segoe UI', sans-serif;
+        color: #fff;
+        overflow: hidden;
+    }
+
+    .title {
+        position: absolute;
+        top: 30px;
+        font-size: 55px;
+        font-weight: bold;
+        color: #00eaff;
+        text-shadow: 0 0 20px #00eaff, 0 0 40px #00eaff;
+        letter-spacing: 2px;
+    }
+
+    .board {
+        width: 480px;
+        height: 480px;
+        display: grid;
+        grid-template-columns: repeat(3, 160px);
+        grid-template-rows: repeat(3, 160px);
+        gap: 15px;
+        backdrop-filter: blur(15px);
+    }
+
+    .cell {
+        background: rgba(255, 255, 255, 0.07);
+        border-radius: 20px;
+        cursor: pointer;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-size: 90px;
+        font-weight: bold;
+        color: #00eaff;
+        text-shadow: 0 0 20px #00eaff, 0 0 40px #00eaff;
+        box-shadow:
+            inset 0 0 25px rgba(0, 255, 255, 0.4),
+            0 0 25px rgba(0, 255, 255, 0.5);
+        transition: 0.25s ease;
+    }
+
+    .cell:hover {
+        transform: scale(1.05);
+        box-shadow:
+            inset 0 0 35px rgba(0, 255, 255, 0.6),
+            0 0 35px rgba(0, 255, 255, 0.9);
+    }
+
+    .status {
+        margin-top: 20px;
+        font-size: 32px;
+        font-weight: bold;
+        text-shadow: 0 0 15px #00eaff;
+    }
+
+    .restart {
+        margin-top: 30px;
+        padding: 12px 35px;
+        font-size: 24px;
+        font-weight: bold;
+        background: linear-gradient(90deg, #00eaff, #0099ff);
+        border: none;
+        border-radius: 50px;
+        cursor: pointer;
+        color: #000;
+        text-shadow: none;
+        box-shadow: 0 0 20px #00eaff;
+        transition: 0.3s ease;
+    }
+
+    .restart:hover {
+        transform: scale(1.1);
+        box-shadow: 0 0 35px #00eaff;
+    }
+</style>
+</head>
+
+<body>
+
+<div class="title">TIC TAC TOE – ULTRA HD</div>
+
+<div class="board" id="board"></div>
+<div class="status" id="status">Player X ਦੀ ਵਾਰੀ ਹੈ</div>
+<button class="restart" id="restart">Restart</button>
+
+<script>
+    const board = ["", "", "", "", "", "", "", "", ""];
+    let currentPlayer = "X";
+    let gameActive = true;
+
+    const winPatterns = [
+        [0,1,2], [3,4,5], [6,7,8],
+        [0,3,6], [1,4,7], [2,5,8],
+        [0,4,8], [2,4,6]
+    ];
+
+    const boardDiv = document.getElementById("board");
+    const statusDiv = document.getElementById("status");
+
+    // Create board cells
+    board.forEach((_, i) => {
+        const cell = document.createElement("div");
+        cell.classList.add("cell");
+        cell.dataset.index = i;
+        cell.onclick = onCellClick;
+        boardDiv.appendChild(cell);
+    });
+
+    function onCellClick() {
+        const i = this.dataset.index;
+
+        if (board[i] !== "" || !gameActive) return;
+
+        board[i] = currentPlayer;
+        this.textContent = currentPlayer;
+
+        checkWinner();
+        switchPlayer();
+    }
+
+    function switchPlayer() {
+        if (!gameActive) return;
+
+        currentPlayer = currentPlayer === "X" ? "O" : "X";
+        statusDiv.textContent = `Player ${currentPlayer} ਦੀ ਵਾਰੀ ਹੈ`;
+    }
+
+    function checkWinner() {
+        for (const [a, b, c] of winPatterns) {
+            if (board[a] && board[a] === board[b] && board[a] === board[c]) {
+                statusDiv.textContent = `🎉 Player ${board[a]} ਜਿੱਤ ਗਿਆ!`;
+                gameActive = false;
+                highlightWinner(a, b, c);
+                return;
+            }
+        }
+
+        if (!board.includes("")) {
+            statusDiv.textContent = "⚠️ Game Draw!";
+            gameActive = false;
+        }
+    }
+
+    function highlightWinner(a, b, c) {
+        document.querySelectorAll(".cell")[a].style.background = "rgba(0,255,0,0.3)";
+        document.querySelectorAll(".cell")[b].style.background = "rgba(0,255,0,0.3)";
+        document.querySelectorAll(".cell")[c].style.background = "rgba(0,255,0,0.3)";
+    }
+
+    document.getElementById("restart").onclick = () => {
+        for (let i = 0; i < 9; i++) board[i] = "";
+        document.querySelectorAll(".cell").forEach(c => c.textContent = "");
+        gameActive = true;
+        currentPlayer = "X";
+        statusDiv.textContent = "Player X ਦੀ ਵਾਰੀ ਹੈ";
+    };
+</script>
+
+</body>
+</html>
